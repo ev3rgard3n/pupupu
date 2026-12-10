@@ -1,0 +1,70 @@
+/dts-v1/;
+
+/ {
+    compatible = "raspberrypi,4-model-b", "brcm,bcm2711";
+    model = "Raspberry Pi 4 GPIO DMA learning VM";
+    #address-cells = <2>;
+    #size-cells = <2>;
+    interrupt-parent = <&gic>;
+
+    chosen {
+        stdout-path = "/soc/serial@7e201000:115200n8";
+    };
+
+    memory@0 {
+        device_type = "memory";
+        reg = <0 0 0 0x80000000>;
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        cpu@0 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a72";
+            reg = <0>;
+        };
+    };
+
+    timer {
+        compatible = "arm,armv8-timer";
+        interrupts = <1 13 0xf08>, <1 14 0xf08>, <1 11 0xf08>, <1 10 0xf08>;
+        always-on;
+    };
+
+    gic: interrupt-controller@ff841000 {
+        compatible = "arm,gic-400";
+        #interrupt-cells = <3>;
+        #address-cells = <0>;
+        interrupt-controller;
+        reg = <0 0xff841000 0 0x1000>, <0 0xff842000 0 0x2000>;
+    };
+
+    uart_clock: clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <48000000>;
+    };
+
+    soc {
+        compatible = "simple-bus";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        ranges = <0x7e000000 0 0xfe000000 0x01800000>;
+        dma-ranges = <0xc0000000 0 0 0x40000000>;
+
+        serial@7e201000 {
+            compatible = "arm,pl011", "arm,primecell";
+            reg = <0x7e201000 0x200>;
+            interrupts = <0 121 4>;
+            clocks = <&uart_clock>, <&uart_clock>;
+            clock-names = "uartclk", "apb_pclk";
+            arm,primecell-periphid = <0x00341011>;
+        };
+
+        gpio-dma@7e200000 {
+            compatible = "pupupu,gpio-dma-test";
+            reg = <0x7e200000 0x1000>, <0x7e007000 0x1000>;
+        };
+    };
+};
